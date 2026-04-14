@@ -26,20 +26,8 @@ library
   exposed-modules:
       Compiler.Compile
       Compiler.Definitions
-      Lambda.Abstract
-      Lambda.Collect
-      Lambda.Definitions
-      Lambda.FreeVars
-      Lambda.Lift
-      Lambda.Rename
-      Lazy.Definitions
-      Lazy.Dependency
-      Lazy.Float
-      Lazy.Level
-      Lazy.Lift
-      Lazy.MFE
-      Lazy.Rename
-      Lazy.Separate
+      Compiler.Lambda
+      Compiler.Lazy
       Libs.Prelude
       Libs.Primitive
       Parser.Definitions

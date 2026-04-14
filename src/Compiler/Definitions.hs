@@ -1,13 +1,36 @@
 module Compiler.Definitions where
 
+import qualified Data.Set as Set
 import Parser.Definitions (Name, CoreExpr, ConsTag)
 import Utils.Address (Addr)
 import Utils.Assoc (Assoc)
-import Utils.Heap (Heap) 
+import Utils.Heap (Heap)
+
+type AnnProgram a b = [AnnSupercomb a b]
+
+type AnnSupercomb a b = (Name, [a], AnnExpr a b)
+
+type AnnExpr a b = (b, AnnExpr' a b)
+data AnnExpr' a b
+  = AInt Int
+  | AConstr ConsTag Int
+  | AVar Name
+  | APrim Name [AnnExpr a b]
+  | AApp (AnnExpr a b) (AnnExpr a b)
+  | ALet [AnnDefn a b] (AnnExpr a b)
+  | ACase (AnnExpr a b) [AnnAlt a b]
+  | ALambda [a] (AnnExpr a b)
+  deriving (Show, Eq)
+
+type AnnDefn a b = (a, AnnExpr a b)
+
+type AnnAlt a b = (ConsTag, [a], AnnExpr a b)
+
+type FreeVars = Set.Set Name
+
+type Level = Int
 
 type GMState = (GMCode, GMStack, GMDump, GMVStack, GMHeap, GMGlobals, GMStats)
-
------- Code ------
 
 type GMCode = [Instruction]
 
@@ -41,8 +64,6 @@ data Instruction
 
 type JumpMap = Assoc ConsTag GMCode
 
------- Stack ------
-
 type GMStack = [Addr]
 
 getStack :: GMState -> GMStack
@@ -50,8 +71,6 @@ getStack (_, s, _, _, _, _, _) = s
 
 putStack :: GMStack -> GMState -> GMState
 putStack s' (c, s, d, vs, h, f, st) = (c, s', d, vs, h, f, st)
-
------- Dump ------
 
 type GMDump = [GMDumpItem]
 type GMDumpItem = (GMCode, GMStack, GMVStack)
@@ -61,8 +80,6 @@ getDump (_, _, d, _, _, _, _) = d
 putDump :: GMDump -> GMState -> GMState
 putDump d' (c, s, d, vs, h, f, st) = (c, s, d', vs, h, f, st)
 
------- VStack ------
-
 type GMVStack = [Int]
 
 getVStack :: GMState -> GMVStack
@@ -70,8 +87,6 @@ getVStack (_, _, _, vs, _, _, _) = vs
 
 putVStack :: GMStack -> GMState -> GMState
 putVStack vs' (c, s, d, vs, h, f, st) = (c, s, d, vs', h, f, st)
-
------- Node ------
 
 data Node
   = NData Data
@@ -96,8 +111,6 @@ isDataNode :: Node -> Bool
 isDataNode (NData _) = True
 isDataNode _ = False
 
------- Heap ------
-
 type GMHeap = Heap Node
 
 getHeap :: GMState -> GMHeap
@@ -105,16 +118,12 @@ getHeap (_, _, _, _, h, _, _) = h
 putHeap :: GMHeap -> GMState -> GMState
 putHeap h' (c, s, d, vs, h, f, st) = (c, s, d, vs, h', f, st)
 
------- Globals ------
-
 type GMGlobals = Assoc Name Addr
 
 getGlobals :: GMState -> GMGlobals
 getGlobals (_, _, _, _, _, f, _) = f
 putGlobals :: GMGlobals -> GMState -> GMState
 putGlobals f' (c, s, d, vs, h, f, st) = (c, s, d, vs, h, f', st)
-
------- Prims ------
 
 type PrimBody = [Int] -> Either String Int
 data Prim = Prim Name Int PrimBody ResultType
@@ -139,8 +148,6 @@ primFind ((Prim name' argc body typ) : xs) name
   | name' == name = (argc, body, typ)
   | otherwise     = primFind xs name
 
------- Statistics ------
-
 type GMStats = Int
 
 stInitial :: GMStats
@@ -157,8 +164,6 @@ putStats st' (c, s, d, vs, h, f, st) = (c, s, d, vs, h, f, st')
 
 appStats :: (GMStats -> GMStats) -> GMState -> GMState
 appStats trans (c, s, d, vs, h, f, st) = (c, s, d, vs, h, f, trans st)
-
------- Compiler ------
 
 type GMCompiledSC = (Name, Int, GMCode)
 

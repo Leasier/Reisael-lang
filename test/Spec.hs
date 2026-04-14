@@ -5,9 +5,8 @@ module Main (main) where
 import Parser.Lexer (rlex)
 import Parser.Parse (parseExpr, rparse)
 import Compiler.Compile (compile, compileSC)
-import Lazy.Lift (fullyLazyLift)
-import Lazy.Dependency (dependency)
-import Lambda.Lift (lambdaLift)
+import Compiler.Lambda (lambdaLift)
+import Compiler.Lazy (fullyLazyLift, dependency)
 import Runner.Eval (eval, showResultStats, showTrace)
 
 testLexer :: String -> IO ()

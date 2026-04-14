@@ -1,14 +1,25 @@
 # Reisael
 
-这是 [Leasier](https://github.com/Leasier) 的一个 toy project，通过 Haskell 实现了一个惰性求值的纯函数式编程语言，支持：
+这是一个通过 Haskell 实现的、惰性求值的纯函数式编程语言 toy project，支持：
 
 - 原生的整数类型。
 - `let` 表达式。
-- 代数数据结构以及 `case` 表达式。
+- `Pack {t, n}` 构造子以及 `case` 表达式。
 - Lambda 表达式。
-- ~~也许以后这里还会有更多东西。~~
 
-~~虽然但是，一个还没修过编译原理的小朋友写出来的东西自然会有各种 bug！！！~~
+下面是一段例程。
+
+```haskell
+main = primeSum 100;
+primeSum n = sum (take n primes);
+primes = sieve (from 2);
+from n = Con n (from (n + 1));
+sieve s =
+  case s of
+    | {0} -> Nil
+    | {1} p xs -> Con p (sieve (filter (\\ x . x % p != 0) xs))
+  end;
+```
 
 参考资料：
 

@@ -6,8 +6,8 @@ import Utils.Address
 import Utils.Assoc
 import Utils.Heap
 import Compiler.Definitions
-import Lambda.Lift (lambdaLift)
-import Lazy.Lift (fullyLazyLift)
+import Compiler.Lambda (lambdaLift)
+import Compiler.Lazy (fullyLazyLift)
 import Libs.Prelude (prelude)
 import Libs.Primitive (primitives)
 
