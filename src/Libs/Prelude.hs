@@ -29,9 +29,9 @@ and b1 b2 =
     | {0} -> False
   end;
 or b1 b2 =
-  case b2 of
+  case b1 of
     | {1} -> True
-    | {0} -> False
+    | {0} -> b2
   end;
 not b =
   case b of

@@ -160,6 +160,12 @@ main = do
   let text = "p = 11; q = 45; r = 14; x = p * q / (r - p / r);\nmain = p + q + r * x;"
   testProgram text
 
+  putStrLn "--- Boolean expressions ---"
+  let text = "main = if (True && False) 114514 1919810;";
+  testProgram text
+  let text = "main = if (or True False) 233 2333;";
+  testProgram text
+
   putStrLn "--- Case-of expressions (Boolean operations) ---"
   let text = "main = if True 1 0;"
   testProgram text

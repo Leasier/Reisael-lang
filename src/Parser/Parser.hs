@@ -100,7 +100,7 @@ expr2 =
     e1 <- expr3
     exactly (BinOp AND)
     e2 <- expr2
-    return (EApp (EApp (EVar "or") e1) e2)
+    return (EApp (EApp (EVar "and") e1) e2)
   <|>
   expr3
 
